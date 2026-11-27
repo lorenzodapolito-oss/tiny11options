@@ -1,6 +1,6 @@
 Set-StrictMode -Version Latest
 
-$ValidActionTypes = @('provisioned-appx','filesystem','registry','registry-pattern-zero','scheduled-task')
+$ValidActionTypes = @('provisioned-appx','filesystem','registry','registry-pattern-zero','scheduled-task','optional-feature')
 $ValidHives       = @('COMPONENTS','DEFAULT','NTUSER','SOFTWARE','SYSTEM')
 
 function Get-Tiny11Catalog {
@@ -58,6 +58,17 @@ function Get-Tiny11Catalog {
                             throw "Catalog item '$($item.id)' registry-pattern-zero action missing required field: $req"
                         }
                     }
+                }
+            }
+            if ($action.type -eq 'optional-feature') {
+                # Catch a missing/blank featureName at catalog-load time, not deep
+                # inside Invoke-OptionalFeatureAction after the image is already
+                # mounted -- same rationale as the registry-pattern-zero checks above.
+                if (-not ($action.PSObject.Properties.Name -contains 'featureName') -or [string]::IsNullOrWhiteSpace($action.featureName)) {
+                    throw "Catalog item '$($item.id)' optional-feature action missing required field: featureName"
+                }
+                if (($action.PSObject.Properties.Name -contains 'op') -and $action.op -ne 'disable') {
+                    throw "Catalog item '$($item.id)' optional-feature action has invalid op: $($action.op) (only 'disable' is supported)"
                 }
             }
         }

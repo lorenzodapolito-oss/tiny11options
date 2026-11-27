@@ -307,6 +307,26 @@ function Set-RegistryValuePatternToZeroForAllUsers {
         }
     }
 }
+
+function Disable-OptionalFeatureOnline {
+    param([string]$FeatureName)
+    try {
+        $feature = Get-WindowsOptionalFeature -Online -FeatureName $FeatureName -ErrorAction Stop
+    } catch {
+        Write-CleanupLog "  optional feature $FeatureName lookup FAILED: $($_.Exception.Message)"
+        return
+    }
+    if ($feature.State -eq 'Disabled') {
+        Write-CleanupLog "  optional feature $FeatureName already Disabled"
+        return
+    }
+    try {
+        Disable-WindowsOptionalFeature -Online -FeatureName $FeatureName -NoRestart -ErrorAction Stop | Out-Null
+        Write-CleanupLog "  optional feature $FeatureName DISABLED"
+    } catch {
+        Write-CleanupLog "  optional feature $FeatureName disable FAILED: $($_.Exception.Message)"
+    }
+}
 '@
 
 $script:footerBlock = @'

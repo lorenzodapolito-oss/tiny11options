@@ -3,6 +3,7 @@ Import-Module "$PSScriptRoot/Tiny11.Actions.Registry.psm1"        -Force -Disabl
 Import-Module "$PSScriptRoot/Tiny11.Actions.Filesystem.psm1"      -Force -DisableNameChecking -Global
 Import-Module "$PSScriptRoot/Tiny11.Actions.ScheduledTask.psm1"   -Force -DisableNameChecking -Global
 Import-Module "$PSScriptRoot/Tiny11.Actions.ProvisionedAppx.psm1" -Force -DisableNameChecking -Global
+Import-Module "$PSScriptRoot/Tiny11.Actions.OptionalFeature.psm1"  -Force -DisableNameChecking -Global
 
 function Invoke-Tiny11Action {
     [CmdletBinding()]
@@ -13,6 +14,7 @@ function Invoke-Tiny11Action {
         'filesystem'            { Invoke-FilesystemAction          -Action $Action -ScratchDir $ScratchDir }
         'scheduled-task'        { Invoke-ScheduledTaskAction       -Action $Action -ScratchDir $ScratchDir }
         'provisioned-appx'      { Invoke-ProvisionedAppxAction     -Action $Action -ScratchDir $ScratchDir }
+        'optional-feature'      { Invoke-OptionalFeatureAction     -Action $Action -ScratchDir $ScratchDir }
         default                 { throw "Unknown action type: $($Action.type)" }
     }
 }
@@ -26,6 +28,7 @@ function Get-Tiny11ActionOnlineCommand {
         'filesystem'            { Get-Tiny11FilesystemOnlineCommand          -Action $Action }
         'scheduled-task'        { Get-Tiny11ScheduledTaskOnlineCommand       -Action $Action }
         'provisioned-appx'      { Get-Tiny11ProvisionedAppxOnlineCommand     -Action $Action }
+        'optional-feature'      { Get-Tiny11OptionalFeatureOnlineCommand     -Action $Action }
         default                 { throw "Unknown action type: $($Action.type)" }
     }
 }

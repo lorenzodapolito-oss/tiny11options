@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **New `optional-feature` action type + `windows-features` category (10 new items).** Disables Windows optional features not needed on a minimal install: Hyper-V (`Microsoft-Hyper-V-All`), Windows Sandbox (`Containers-DisposableClientVM`), Virtual Machine Platform (`VirtualMachinePlatform`), WSL (`Microsoft-Windows-Subsystem-Linux`), SMB1 (`SMB1Protocol`), Telnet Client (`TelnetClient`), TFTP Client (`TFTP`), Work Folders Client (`WorkFolders-Client`), Printing XPS Services (`Printing-XPSServices-Features`), and Fax (`FaxServicesClientPackage`). New module `Tiny11.Actions.OptionalFeature.psm1` follows the established `Invoke-X` (offline, via `dism.exe /image:$ScratchDir /Disable-Feature`, tolerating the expected 3010 "restart required" exit code) + `Get-Tiny11XOnlineCommand` (emits `Disable-OptionalFeatureOnline`) pattern from `Tiny11.Actions.ProvisionedAppx.psm1`; wired into both `Invoke-Tiny11Action` and `Get-Tiny11ActionOnlineCommand` dispatchers, `$ValidActionTypes` (+ a catalog-load-time required-`featureName` check) in `Tiny11.Catalog.psm1`, the launcher's embedded-resources list, and a new `Disable-OptionalFeatureOnline` helper (idempotent via `Get-WindowsOptionalFeature -Online` state check) added to `Tiny11.PostBoot.psm1`'s `$script:helpersBlock` (golden fixture regenerated). Catalog now has 85 items across 11 categories.
+
+### Known limitation
+
+- The PowerShell for this change was written and reviewed by hand but not run through `tests/Run-Tests.ps1` before this commit — no `pwsh` runtime was available in the environment that produced it. Please run the suite (and `tests/golden/regen-helpers-fixture.ps1` if any mismatch shows up) before relying on this in a build.
+
+### Added
+
 - **American-spelling gate in CI.** `build-and-test` now runs the pinned gate from `bilbospocketses/american-spelling` (v1.0.2) before the build, so a pull request that adds British spelling in its lines or commit messages fails the required check. Exceptions take the inline `spelling: allow` marker or the gate's central allow list; none are kept in this repo.
 
 ### Changed

@@ -68,6 +68,67 @@ Describe "Get-Tiny11Catalog" {
         { Get-Tiny11Catalog -Path $path } | Should -Throw "*version*2*"
     }
 
+    It "throws when optional-feature action is missing featureName" {
+        $path = Join-Path $script:tmp 'badoptfeature.json'
+        $catalog = @{
+            version = 1
+            categories = @(@{ id='c1'; displayName='C1'; description='' })
+            items = @(@{
+                id='i1'; category='c1'; displayName='X'; description='';
+                default='apply'; runtimeDepsOn=@();
+                actions=@(@{ type='optional-feature'; op='disable' })
+            })
+        } | ConvertTo-Json -Depth 5
+        Set-Content -Path $path -Value $catalog -Encoding UTF8
+        { Get-Tiny11Catalog -Path $path } | Should -Throw "*featureName*"
+    }
+
+    It "throws when optional-feature action has blank featureName" {
+        $path = Join-Path $script:tmp 'blankoptfeature.json'
+        $catalog = @{
+            version = 1
+            categories = @(@{ id='c1'; displayName='C1'; description='' })
+            items = @(@{
+                id='i1'; category='c1'; displayName='X'; description='';
+                default='apply'; runtimeDepsOn=@();
+                actions=@(@{ type='optional-feature'; op='disable'; featureName='   ' })
+            })
+        } | ConvertTo-Json -Depth 5
+        Set-Content -Path $path -Value $catalog -Encoding UTF8
+        { Get-Tiny11Catalog -Path $path } | Should -Throw "*featureName*"
+    }
+
+    It "throws when optional-feature action has an invalid op" {
+        $path = Join-Path $script:tmp 'badoptop.json'
+        $catalog = @{
+            version = 1
+            categories = @(@{ id='c1'; displayName='C1'; description='' })
+            items = @(@{
+                id='i1'; category='c1'; displayName='X'; description='';
+                default='apply'; runtimeDepsOn=@();
+                actions=@(@{ type='optional-feature'; op='enable'; featureName='TelnetClient' })
+            })
+        } | ConvertTo-Json -Depth 5
+        Set-Content -Path $path -Value $catalog -Encoding UTF8
+        { Get-Tiny11Catalog -Path $path } | Should -Throw "*invalid op*"
+    }
+
+    It "accepts a valid optional-feature action" {
+        $path = Join-Path $script:tmp 'goodoptfeature.json'
+        $catalog = @{
+            version = 1
+            categories = @(@{ id='c1'; displayName='C1'; description='' })
+            items = @(@{
+                id='i1'; category='c1'; displayName='X'; description='';
+                default='apply'; runtimeDepsOn=@();
+                actions=@(@{ type='optional-feature'; op='disable'; featureName='TelnetClient' })
+            })
+        } | ConvertTo-Json -Depth 5
+        Set-Content -Path $path -Value $catalog -Encoding UTF8
+        $cat = Get-Tiny11Catalog -Path $path
+        $cat.Items.Count | Should -Be 1
+    }
+
     It "throws when item default is invalid (e.g. 'maybe')" {
         $path = Join-Path $script:tmp 'baddefault.json'
         $catalog = @{
@@ -93,8 +154,8 @@ Describe "Real catalog file" {
 
 Describe "Catalog completeness" {
     BeforeAll { $script:cat = Get-Tiny11Catalog -Path "$PSScriptRoot/../catalog/catalog.json" }
-    It "has the expected 10 categories" {
-        $expected = @('store-apps','xbox-and-gaming','communication','edge-and-webview','onedrive','telemetry','sponsored','copilot-ai','hardware-bypass','oobe')
+    It "has the expected 11 categories" {
+        $expected = @('store-apps','xbox-and-gaming','communication','edge-and-webview','onedrive','telemetry','sponsored','copilot-ai','hardware-bypass','oobe','windows-features')
         ($script:cat.Categories | ForEach-Object id) | Should -Be $expected
     }
     It "covers every package prefix from the legacy script" {
